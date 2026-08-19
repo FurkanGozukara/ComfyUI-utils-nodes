@@ -2,14 +2,12 @@
 import os
 import sys
 sys.path.append(".")
-import google.generativeai as genai
-from contextlib import contextmanager
+from google import genai
+from google.genai import types
 from collections import OrderedDict
 import folder_paths
 import logging
 import yaml
-from google.api_core import retry
-from google.generativeai.types import RequestOptions
 logger = logging.getLogger(__name__)
 
 config_dir = os.path.join(folder_paths.base_path, "config")
@@ -30,21 +28,6 @@ def save_config(config):
     config_path = os.path.join(config_dir, 'gemini_config.yml')
     with open(config_path, 'w') as f:
         yaml.dump(config, f, indent=4)
-
-@contextmanager
-def temporary_env_var(key: str, new_value):
-    old_value = os.environ.get(key)
-    if new_value is not None:
-        os.environ[key] = new_value
-    elif key in os.environ:
-        del os.environ[key]
-    try:
-        yield
-    finally:
-        if old_value is not None:
-            os.environ[key] = old_value
-        elif key in os.environ:
-            del os.environ[key]
 
 class LRUCache(OrderedDict):
     def __init__(self, capacity):
@@ -75,8 +58,6 @@ class GeminiPromptEnhance:
         self.cache_file = os.path.join(config_dir, 'prompt_cache_gemini.yml')
         self.cache = LRUCache(self.cache_size)
         self.last_prompt = ""
-        if self.api_key is not None:
-            self.configure_genai()
 
     def load_cache(self):
         try:
@@ -97,8 +78,12 @@ class GeminiPromptEnhance:
         except Exception as e:
             logger.error(f"保存缓存出错: {str(e)}")
 
-    def configure_genai(self):
-        genai.configure(api_key=self.api_key, transport='rest')
+    def create_client(self):
+        client_args = {"proxy": self.proxy} if self.proxy else None
+        return genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(timeout=8000, client_args=client_args),
+        )
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -136,7 +121,7 @@ class GeminiPromptEnhance:
             prompt = prompt + "\n### Text:"
         text_content = prompt if not text_input else f"{prompt} \n{text_input}"
         logger.debug(f"text_content: {text_content}")
-        return [{"text": text_content}]
+        return text_content
 
     def generate_content(self, prompt, text_input=None, api_key="", proxy="",
                         max_output_tokens=8192, temperature=0.4, gender_prior="",gender_alternative="", enabled=True, request_exception_handle="bypass", model="gemini-2.0-flash"):
@@ -161,51 +146,50 @@ class GeminiPromptEnhance:
 
         # Set all safety settings to block_none by default
         safety_settings = [
-            {"category": "harassment", "threshold": "NONE"},
-            {"category": "hate_speech", "threshold": "NONE"},
-            {"category": "sexually_explicit", "threshold": "NONE"},
-            {"category": "dangerous_content", "threshold": "NONE"},
-            {"category": "civic", "threshold": "NONE"}
+            types.SafetySetting(category=category, threshold=types.HarmBlockThreshold.BLOCK_NONE)
+            for category in (
+                types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+                types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+                types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+                types.HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY,
+            )
         ]
 
-        # Only update API key if explicitly provided in the node
+        config_changed = False
         if api_key.strip():
             self.api_key = api_key
-            save_config({"GEMINI_API_KEY": self.api_key, "PROXY": self.proxy})
-            self.configure_genai()
+            config_changed = True
         
-        # Only update proxy if explicitly provided in the node    
         if proxy.strip():
             self.proxy = proxy
+            config_changed = True
+
+        if config_changed:
             save_config({"GEMINI_API_KEY": self.api_key, "PROXY": self.proxy})
 
         if not self.api_key:
             raise ValueError("API key not found in gemini_config.yml or node input")
 
-        model_name = f'models/{model}'
-        model = genai.GenerativeModel(model_name)
-
-        # Apply fixed safety settings to the model
-        model.safety_settings = safety_settings
-
-        generation_config = genai.types.GenerationConfig(
+        generation_config = types.GenerateContentConfig(
             max_output_tokens=max_output_tokens,
-            temperature=temperature
+            temperature=temperature,
+            safety_settings=safety_settings,
         )
         logger.debug(f"self.proxy: {self.proxy}")
-        if self.proxy:
-            with temporary_env_var('HTTP_PROXY', self.proxy), temporary_env_var('HTTPS_PROXY', self.proxy):
-                generated_content = self.do_request(model, generation_config, prompt, text_input, gender,cache_key, request_exception_handle)
-        else:
-            generated_content = self.do_request(model, generation_config,  prompt, text_input, gender,cache_key, request_exception_handle)
+        generated_content = self.do_request(model, generation_config, prompt, text_input, gender, cache_key, request_exception_handle)
         logger.debug(f"gender_alternative: {gender_alternative}, text_input: {text_input}, gender: {gender}, \ngenerated_content: {generated_content}")
         return (generated_content,)
 
     def do_request(self, model, generation_config, prompt, text_input, gender, cache_key, request_exception_handle="bypass"):
         try:           
-            content_parts = self.prepare_content(prompt, text_input, gender)
-            response = model.generate_content(content_parts, generation_config=generation_config, request_options= RequestOptions(
-                timeout=8))
+            content = self.prepare_content(prompt, text_input, gender)
+            with self.create_client() as client:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=content,
+                    config=generation_config,
+                )
             generated_content = response.text
             
             if generated_content.startswith("I'm sorry"):
