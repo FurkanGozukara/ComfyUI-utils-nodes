@@ -1310,7 +1310,7 @@ class ImageResizeTo8x:
 
 
 class TextPreview:
-    """this node code comes from ComfyUI-Custom-Scripts\py\show_text.py. thanks the orininal writer."""
+    r"""this node code comes from ComfyUI-Custom-Scripts\py\show_text.py. thanks the orininal writer."""
 
     @classmethod
     def INPUT_TYPES(s):
