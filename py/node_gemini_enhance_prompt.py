@@ -68,7 +68,7 @@ class GeminiPromptEnhance:
                     for k, v in cache_data.items():
                         self.cache.put(k, v)
         except Exception as e:
-            logger.error(f"加载缓存出错: {str(e)}")
+            logger.error(f"Failed to load Gemini prompt cache: {str(e)}")
             self.cache = LRUCache(self.cache_size)
 
     def save_cache(self):
@@ -76,7 +76,7 @@ class GeminiPromptEnhance:
             with open(self.cache_file, 'w', encoding='utf-8') as f:
                 yaml.dump(dict(self.cache), f, indent=4)
         except Exception as e:
-            logger.error(f"保存缓存出错: {str(e)}")
+            logger.error(f"Failed to save Gemini prompt cache: {str(e)}")
 
     def create_client(self):
         client_args = {"proxy": self.proxy} if self.proxy else None
