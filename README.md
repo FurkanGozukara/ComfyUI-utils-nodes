@@ -1,3 +1,63 @@
+<!-- SECOURSES:START -->
+<div align="center">
+
+# ComfyUI Utils Nodes: Image Loaders With an On/Off Switch
+
+**Practical ComfyUI nodes by zhangp365, such as image loaders you can switch off, frame by frame compositing and a Gemini prompt node.**
+
+<a href="https://www.patreon.com/posts/105023709"><img src="https://img.shields.io/badge/Patreon-Get%20the%20files-F96854?style=for-the-badge&amp;logo=patreon&amp;logoColor=white" alt="ComfyUI Auto Installer: 1-Click Windows, Linux &amp; Cloud With Presets"></a>
+<a href="https://furkangozukara.com/apps/comfyui-auto-installer-1-click-windows-linux-cloud-with-presets/"><img src="https://img.shields.io/badge/Guide-furkangozukara.com-0EA5E9?style=for-the-badge&amp;logo=readthedocs&amp;logoColor=white" alt="Guide on furkangozukara.com"></a>
+<a href="https://www.youtube.com/watch?v=nxsCBTcCVp4"><img src="https://img.shields.io/badge/YouTube-SECourses-C50C0C?style=for-the-badge&amp;logo=youtube&amp;logoColor=white" alt="SECourses video tutorial on YouTube"></a>
+<a href="https://discord.com/servers/software-engineering-courses-secourses-772774097734074388"><img src="https://img.shields.io/badge/Discord-Community-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="SECourses Discord community"></a>
+
+</div>
+
+> [!IMPORTANT]
+> **This repository is made to be only used by SECourses Patreon members.** Get the 1-click installer, the files and every update from this Patreon post: **[ComfyUI Auto Installer: 1-Click Windows, Linux & Cloud With Presets](https://www.patreon.com/posts/105023709)**
+>
+> Not a member, or want to use this repository in another way? Ask me through [the About page of furkangozukara.com](https://furkangozukara.com/about/).
+>
+> Original project: [zhangp365/ComfyUI-utils-nodes](https://github.com/zhangp365/ComfyUI-utils-nodes)
+
+ComfyUI-utils-nodes by zhangp365 improves standard nodes. Load Image With Switch skips an image when you turn it off, other loaders stay quick with a crowded input folder, and masked compositing can work image by image to save memory in video jobs.
+
+SECourses moved the Gemini node to Google's current Gen AI library and fixed logging on Windows. The Phantom Wan and LTX 2.3 Licon MSR presets use the switchable image loader, so the SECourses ComfyUI installer includes this fork.
+
+## 📺 Video tutorials
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><a href="https://www.youtube.com/watch?v=nxsCBTcCVp4"><img src="https://img.youtube.com/vi/nxsCBTcCVp4/maxresdefault.jpg" width="100%" alt="Open a Preset, Press Run: Your First FLUX 3 Klein Image in ComfyUI on Windows"></a><br><a href="https://www.youtube.com/watch?v=nxsCBTcCVp4"><b>Open a Preset, Press Run: Your First FLUX 3 Klein Image in ComfyUI on Windows</b></a><br><a href="https://furkangozukara.com/videos/comfyui-for-beginners-install-it-then-create-and-edit-ai-images-with/">Chapters, notes and transcript</a></td>
+</tr>
+</table>
+
+## 📖 Guides on furkangozukara.com
+
+- [ComfyUI Auto Installer: 1-Click Windows, Linux & Cloud With Presets](https://furkangozukara.com/apps/comfyui-auto-installer-1-click-windows-linux-cloud-with-presets/): ComfyUI auto installer that sets up Sage Attention, Triton, xFormers and Flash Attention in one click, with ready presets for image, video and lip sync models.
+- [ComfyUI: 1-Click Installer, Presets and Tutorials](https://furkangozukara.com/topics/comfyui/): Our maintained ComfyUI auto installer (Windows, Linux, RunPod, Massed Compute, SimplePod) with Sage Attention, Triton and ready presets, plus every ComfyUI tutorial, update log and preset release.
+- [ComfyUI 1-Click Install & Run Tutorials](https://furkangozukara.com/playlists/comfyui-1-click-install-run-tutorials/): Install ComfyUI on Windows with one click and run the latest image, video and audio models with ready presets.
+
+## 🧩 Related SECourses apps and posts
+
+- **[ComfyUI Improvements for MiniMax H3 Video Continuation and LTX 2.5](https://www.patreon.com/posts/167729645)**: ComfyUI V131 lets MiniMax H3 continue videos from the final 1 to 56 frames with its native clip guide, and V129 adds 8 official LTX 2.5 presets with audio. ([guide](https://furkangozukara.com/apps/comfyui-improvements-for-minimax-h3-video-continuation-and-ltx-2-5/))
+- **[ComfyUI Latest Updates: New Models, Presets and Improvements](https://www.patreon.com/posts/173170104)**: ComfyUI update log with the latest four releases; V144 adds ten presets for Fibo 2.0, MOSS Image Edit and FastH3 Omni, for 106 ready presets in total. ([guide](https://furkangozukara.com/apps/comfyui-latest-updates-new-models-presets-and-improvements/))
+
+## ❓ Questions and answers
+
+**How do I get the LoadImageWithSwitch node?**
+
+It is part of this pack, which the [SECourses ComfyUI installer](https://www.patreon.com/posts/105023709) adds automatically.
+
+## 🔗 SECourses links
+
+[Patreon](https://www.patreon.com/c/SECourses) · [furkangozukara.com](https://furkangozukara.com/) · [YouTube](https://www.youtube.com/@SECourses) · [Discord](https://discord.com/servers/software-engineering-courses-secourses-772774097734074388) · [Stable Diffusion and generative AI hub](https://github.com/FurkanGozukara/Stable-Diffusion) · [About Dr. Furkan Gözükara](https://furkangozukara.com/about/)
+
+---
+
+## Original project README
+
+<!-- SECOURSES:END -->
+
 # Some Utils for ComfyUI
 
 > **Notice:** The face detection node depends on TensorFlow 2.17, which is now outdated and may cause compatibility issues. Therefore, it is no longer installed by default. If you need to use this node, please install it manually. Users who have previously installed this library are not affected.
